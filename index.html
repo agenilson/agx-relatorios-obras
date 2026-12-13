@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#263746">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AGX Obras">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="description" content="Sistema offline de relatórios diários de obras">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>AGX | Relatórios de Obras</title>
+<style>
+:root{--navy:#263746;--red:#e66b67;--bg:#f3f5f7;--ink:#202a33;--muted:#65727e;--line:#dce2e7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:white;padding:18px 16px 16px;position:sticky;top:0;z-index:3;box-shadow:0 2px 8px #0002}
+.brand{font-weight:800;letter-spacing:.08em;font-size:18px}.sub{font-size:12px;color:#d7e0e6;margin-top:3px}
+nav{display:flex;gap:8px;margin-top:14px;overflow:auto}
+nav button{background:#ffffff18;color:white;border:1px solid #ffffff35;padding:9px 13px;border-radius:10px;white-space:nowrap}
+nav button.active{background:white;color:var(--navy);font-weight:700}
+main{max-width:900px;margin:0 auto;padding:16px}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #14212b08}
+h1{font-size:21px;margin:4px 0 14px}h2{font-size:16px;margin:0 0 12px;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+label{display:block;font-size:12px;font-weight:700;color:#53616c;margin-bottom:5px}
+input,textarea,select{width:100%;border:1px solid #cfd7de;border-radius:9px;padding:11px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:84px;resize:vertical}.full{grid-column:1/-1}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+button,.btn{border:0;border-radius:10px;padding:11px 15px;font:700 14px system-ui;cursor:pointer;background:var(--navy);color:white}
+button.secondary{background:#e9eef2;color:var(--navy)}button.danger{background:#a83f3b}
+.small{font-size:12px;color:var(--muted)}.photo{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.photo-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;margin-top:12px}
+.photo-card{border:1px solid var(--line);border-radius:10px;padding:7px;min-width:0}
+.photo-card img{width:100%;height:100px;object-fit:cover;border-radius:7px}
+.photo-card input{padding:7px;font-size:12px;margin-top:6px}
+.photo-card button{padding:6px 8px;font-size:12px;margin-top:5px}
+.report-item{border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0}
+.report-item strong{display:block;color:var(--navy)}.report-item .small{margin-top:3px}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+.status{font-size:12px;color:#dce7ed;margin-top:5px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.full{grid-column:auto}main{padding:11px}.panel{padding:13px}}
+@media print{
+ header,nav,.no-print,footer{display:none!important}body{background:white;font-size:12px}
+ main{max-width:none;padding:0}.panel{box-shadow:none;border:0;padding:0;margin:0 0 12px}
+ .print-title{display:block!important}textarea,input{border:0;padding:2px}
+ .photo-list{grid-template-columns:repeat(3,1fr)}.photo-card img{height:130px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">AGX <span style="color:#f08b83">|</span> RELATÓRIOS DE OBRAS</div>
+ <div class="sub">Registro diário de execução, equipe, segurança e evidências fotográficas</div>
+ <div class="status" id="netStatus">Preparando aplicativo…</div>
+ <nav class="no-print">
+  <button class="active" data-tab="novo">Novo relatório</button>
+  <button data-tab="salvos">Relatórios salvos</button>
+ </nav>
+</header>
+<main>
+<section id="novo">
+ <h1 class="print-title">Relatório Diário de Obra</h1>
+ <div class="panel">
+  <h2>1. Identificação da obra</h2>
+  <div class="grid">
+   <div class="full"><label>Obra / contrato</label><input id="obra" placeholder="Nome da obra ou contrato"></div>
+   <div><label>Local da obra</label><input id="local" placeholder="Endereço / município"></div>
+   <div><label>Data do relatório</label><input id="data" type="date"></div>
+   <div><label>Responsável pelo relatório</label><input id="responsavel" placeholder="Nome"></div>
+   <div><label>Condição do tempo</label><select id="tempo"><option value="">Selecione</option><option>Ensolarado</option><option>Nublado</option><option>Chuva</option><option>Chuva parcial</option></select></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>2. Empreiteiro / subempreiteiro</h2>
+  <div class="grid">
+   <div><label>Empreiteiro</label><input id="empreiteiro" placeholder="Empresa contratada"></div>
+   <div><label>Responsável / encarregado</label><input id="encarregado" placeholder="Nome do responsável"></div>
+   <div><label>Subempreiteiro</label><input id="subempreiteiro" placeholder="Empresa (se houver)"></div>
+   <div><label>Responsável do subempreiteiro</label><input id="subresp" placeholder="Nome"></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>3. Efetivo presente</h2>
+  <div class="grid">
+   <div><label>Quantidade total de trabalhadores</label><input id="efetivo" type="number" min="0" placeholder="0"></div>
+   <div><label>Horário / jornada</label><input id="jornada" placeholder="Ex.: 07h às 17h"></div>
+   <div class="full"><label>Distribuição da equipe por função</label><textarea id="funcoes" placeholder="Ex.: 2 montadores, 3 ajudantes, 1 eletricista..."></textarea></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>4. Serviços executados no dia</h2>
+  <label>Descrição dos serviços, locais e quantitativos</label>
+  <textarea id="servicos" placeholder="Descreva os serviços executados e, quando possível, os quantitativos/unidades."></textarea>
+  <div style="height:10px"></div>
+  <label>Serviços não concluídos / pendências</label>
+  <textarea id="pendencias" placeholder="Registre pendências, motivos e providências necessárias."></textarea>
+ </div>
+ <div class="panel">
+  <h2>5. Planejamento</h2>
+  <label>Planejamento previsto para o dia</label><textarea id="planejado" placeholder="O que estava programado para hoje?"></textarea>
+  <div style="height:10px"></div>
+  <label>Planejamento para o próximo dia</label><textarea id="proximo" placeholder="Atividades previstas, equipe e recursos necessários."></textarea>
+ </div>
+ <div class="panel">
+  <h2>6. Segurança do trabalho e EPI</h2>
+  <div class="grid">
+   <div><label>Uso de EPI</label><select id="epi"><option value="">Selecione</option><option>Todos utilizando adequadamente</option><option>Uso parcial / irregular</option><option>Não observado</option><option>Não se aplica</option></select></div>
+   <div><label>Condição geral de segurança</label><select id="seguranca"><option value="">Selecione</option><option>Regular</option><option>Com ressalvas</option><option>Irregular</option></select></div>
+   <div class="full"><label>EPIs observados / faltantes e orientações</label><textarea id="epis" placeholder="Capacete, botina, luvas, óculos, cinturão, talabarte etc. Registre faltas e orientações."></textarea></div>
+   <div class="full"><label>Ocorrências, riscos e medidas corretivas</label><textarea id="ocorrencias" placeholder="Acidentes, quase acidentes, condições inseguras, isolamento, sinalização e providências."></textarea></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>7. Registro fotográfico</h2>
+  <div class="small">Adicione fotos pela câmera ou pela galeria. A data e hora do registro são preenchidas automaticamente no momento da inclusão. As fotos ficam guardadas neste aparelho.</div>
+  <div class="photo no-print" style="margin-top:12px">
+   <input id="fotos" type="file" accept="image/*" capture="environment" multiple>
+  </div>
+  <div id="photoList" class="photo-list"></div>
+ </div>
+ <div class="panel">
+  <h2>8. Observações e validação</h2>
+  <label>Observações gerais do fiscal / responsável</label><textarea id="observacoes" placeholder="Registre informações adicionais relevantes."></textarea>
+  <div class="grid" style="margin-top:12px">
+   <div><label>Fiscal / responsável pelo registro</label><input id="assinatura" placeholder="Nome"></div>
+   <div><label>Representante da contratada</label><input id="representante" placeholder="Nome"></div>
+  </div>
+ </div>
+ <div class="actions no-print">
+  <button id="salvar">Salvar relatório</button>
+  <button class="secondary" id="pdf">Gerar PDF / Imprimir</button>
+  <button class="secondary" id="limpar">Limpar formulário</button>
+ </div>
+ <p class="small no-print">Dica: salve o relatório antes de gerar o PDF. O PDF será criado pela opção “Salvar como PDF” da janela de impressão do Android/Chrome.</p>
+</section>
+<section id="salvos" class="hidden">
+ <h1>Relatórios salvos</h1>
+ <div class="panel">
+  <div class="small">Os registros ficam armazenados localmente neste aparelho e neste navegador. Faça cópias em PDF regularmente para backup.</div>
+  <div id="listaRelatorios"></div>
+ </div>
+</section>
+</main>
+<footer>AGX • Sistema local de relatórios de obras • Uso offline após instalação</footer>
+<script>
+const $=id=>document.getElementById(id);
+const fields=['obra','local','data','responsavel','tempo','empreiteiro','encarregado','subempreiteiro','subresp','efetivo','jornada','funcoes','servicos','pendencias','planejado','proximo','epi','seguranca','epis','ocorrencias','observacoes','assinatura','representante'];
+let photos=[];
+let currentId=null;
+const DB='agx_obras_db', STORE='reports';
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function allReports(){const db=await openDB();return new Promise((res,rej)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result.sort((a,b)=>b.updated-a.updated));r.onerror=()=>rej(r.error)})}
+async function putReport(obj){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(obj);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+async function delReport(id){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})}
+function nowLocal(){const d=new Date();return d.toLocaleString('pt-BR')}
+function readForm(){let data={};fields.forEach(k=>data[k]=$(k).value);return data}
+function fillForm(data){fields.forEach(k=>$(k).value=data[k]??'')}
+function clearForm(){fields.forEach(k=>$(k).value='');$('data').value=new Date().toISOString().slice(0,10);photos=[];currentId=null;renderPhotos()}
+function renderPhotos(){const box=$('photoList');box.innerHTML='';photos.forEach((p,i)=>{const card=document.createElement('div');card.className='photo-card';const img=document.createElement('img');img.src=p.data;const stamp=document.createElement('div');stamp.className='small';stamp.textContent=p.stamp;const desc=document.createElement('input');desc.placeholder='Descrição da foto';desc.value=p.desc||'';desc.addEventListener('input',()=>p.desc=desc.value);const remove=document.createElement('button');remove.className='danger no-print';remove.textContent='Remover';remove.onclick=()=>{photos.splice(i,1);renderPhotos()};card.append(img,stamp,desc,remove);box.append(card)})}
+$('fotos').addEventListener('change',async e=>{for(const file of [...e.target.files]){if(!file.type.startsWith('image/'))continue;const data=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.readAsDataURL(file)});photos.push({data,stamp:nowLocal(),desc:''})}renderPhotos();e.target.value=''});
+$('salvar').onclick=async()=>{try{const obj={...(readForm()),id:currentId||crypto.randomUUID(),photos,updated:Date.now()};await putReport(obj);currentId=obj.id;alert('Relatório salvo neste aparelho.');renderSaved()}catch(e){alert('Não foi possível salvar. Verifique o espaço disponível no aparelho.')}};
+$('pdf').onclick=()=>window.print();
+$('limpar').onclick=()=>{if(confirm('Limpar o formulário atual?'))clearForm()};
+async function renderSaved(){const list=$('listaRelatorios');list.innerHTML='';const rows=await allReports();if(!rows.length){list.textContent='Nenhum relatório salvo.';return}rows.forEach(r=>{const item=document.createElement('div');item.className='report-item';const title=document.createElement('strong');title.textContent=r.obra||'Relatório sem nome';const meta=document.createElement('div');meta.className='small';meta.textContent=(r.data||'Sem data')+' • '+(r.empreiteiro||'Sem empreiteiro')+' • '+new Date(r.updated).toLocaleString('pt-BR');const actions=document.createElement('div');actions.className='actions no-print';const open=document.createElement('button');open.textContent='Abrir / editar';open.onclick=()=>{fillForm(r);photos=r.photos||[];currentId=r.id;renderPhotos();showTab('novo')};const pdf=document.createElement('button');pdf.className='secondary';pdf.textContent='PDF';pdf.onclick=()=>{fillForm(r);photos=r.photos||[];currentId=r.id;renderPhotos();showTab('novo');setTimeout(()=>window.print(),300)};const del=document.createElement('button');del.className='danger';del.textContent='Excluir';del.onclick=async()=>{if(confirm('Excluir este relatório?')){await delReport(r.id);renderSaved()}};actions.append(open,pdf,del);item.append(title,meta,actions);list.append(item)})}
+function showTab(tab){$('novo').classList.toggle('hidden',tab!=='novo');$('salvos').classList.toggle('hidden',tab!=='salvos');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='salvos')renderSaved()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('data').value=new Date().toISOString().slice(0,10);
+$('netStatus').textContent=navigator.onLine?'Aplicativo pronto • conexão disponível':'Aplicativo pronto • modo offline';
+window.addEventListener('online',()=>$('netStatus').textContent='Aplicativo pronto • conexão disponível');
+window.addEventListener('offline',()=>$('netStatus').textContent='Aplicativo pronto • modo offline');
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>

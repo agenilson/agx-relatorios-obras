@@ -1,0 +1,16 @@
+AGX | RELATÓRIOS DE OBRAS — PACOTE PWA
+
+Conteúdo:
+- index.html: sistema de relatórios
+- manifest.webmanifest: identificação do aplicativo
+- sw.js: cache para abertura offline
+- icon-192.png e icon-512.png: ícones do aplicativo
+
+IMPORTANTE:
+1. Para instalar como aplicativo no Android/Chrome, publique TODOS estes arquivos juntos em um endereço HTTPS.
+2. Abra o endereço HTTPS no Chrome com internet, aguarde carregar e escolha "Instalar app" ou "Adicionar à tela inicial".
+3. Depois da primeira abertura/instalação online, o Service Worker armazena os arquivos do sistema para uso offline.
+4. Os relatórios e fotos continuam armazenados localmente no navegador/aplicativo deste aparelho. Faça backup periódico em PDF.
+5. O arquivo aberto diretamente pelo app Arquivos (endereço content:// ou file://) não permite instalação PWA confiável.
+
+Não abra apenas o index.html isolado para tentar instalar. Publique a pasta inteira, preservando os nomes dos arquivos.
