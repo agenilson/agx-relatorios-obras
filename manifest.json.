@@ -1,0 +1,11 @@
+
+{
+  "name": "Relatório de Obras",
+  "short_name": "Obras",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f3b57",
+  "orientation": "portrait",
+  "icons": []
+}
